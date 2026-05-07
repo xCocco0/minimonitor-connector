@@ -3,7 +3,7 @@
 
 @brief Simple interface for using the icons.
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -21,3 +21,8 @@ ICON_SETWIFI  = path.join(*__ICON_PREFIX, "wifiset.svg")
 ICON_SETTINGS = path.join(*__ICON_PREFIX, "settings.svg")
 ICON_ABOUT    = path.join(*__ICON_PREFIX, "info.svg")
 ICON_HOSTNAME = path.join(*__ICON_PREFIX, "hostname.svg")
+ICON_ADD      = path.join(*__ICON_PREFIX, "plus.svg")
+ICON_REMOVE   = path.join(*__ICON_PREFIX, "cross.svg")
+ICON_CONFIG   = path.join(*__ICON_PREFIX, "pen.svg")
+ICON_ENVVAR   = path.join(*__ICON_PREFIX, "document.svg")
+ICON_FLASH   = path.join(*__ICON_PREFIX, "flash.svg")

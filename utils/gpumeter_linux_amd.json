@@ -1,0 +1,33 @@
+{
+    "weak": false,
+    "format": "%d%% %dC",
+    "meter_label": "GPU",
+    "panel_format": "%d fps",
+    "timeout": 10000,
+    "color": [
+        11656689,
+        15065468,
+        15228277
+    ],
+    "color_treshold": [
+        70,
+        90
+    ],
+    "sensor1": {
+        "enabled": true,
+        "name": "radeongpu.gpu",
+        "max": 100,
+        "decimals": 0,
+        "treshold": 20
+    },
+    "sensor2": {
+        "enabled": true,
+        "name": "amdgpu-pci-0300.edge.temp1_input",
+        "treshold": 20
+    },
+    "sensorP": {
+        "enabled": false
+    },
+    "wake_sensor": 0,
+    "color_sensor": 1
+}

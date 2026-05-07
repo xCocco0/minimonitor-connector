@@ -1,0 +1,33 @@
+{
+    "weak": false,
+    "format": "%d%% %dC",
+    "meter_label": "CPU",
+    "panel_format": "%d",
+    "timeout": 10000,
+    "color": [
+        11656689,
+        15065468,
+        15228277
+    ],
+    "color_treshold": [
+        70,
+        90
+    ],
+    "sensor1": {
+        "enabled": true,
+        "name": "system.cpu_usage.all",
+        "max": 100,
+        "decimals": 0,
+        "treshold": 15
+    },
+    "sensor2": {
+        "enabled": true,
+        "name": "coretemp-isa-0000.Packageid0.temp1_input",
+        "treshold": 20
+    },
+    "sensorP": {
+        "enabled": false
+    },
+    "wake_sensor": 0,
+    "color_sensor": 1
+}

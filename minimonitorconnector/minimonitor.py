@@ -3,17 +3,21 @@
 
 @brief Main class for creating the GUI
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
-from minimonitorconnector.gui import mainform, wifiform, settingsform, aboutform
-from minimonitorconnector.gui import settings
-from minimonitorconnector.backend import connector
+import time
 
-from PySide6.QtWidgets import QInputDialog
+from minimonitorconnector.gui import flashimageform, mainform, progressbarform, wifiform, settingsform, aboutform, meterwidget, environmentvariables
+from minimonitorconnector.gui import settings
+from minimonitorconnector.backend import connector, sensor, flasher
+
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+from PySide6.QtWidgets import QLabel
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 import re
@@ -28,6 +32,11 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
         self.switch_ui_none()
 
         settings.fetch()
+        
+        self.sensor_list = list(self.sensorset.available_sensors())
+
+        self.metercache = meterwidget.MeterCache(self.meter_list_frame, self.sensor_list)
+        self.metercache.copy_from_settings()
 
         if address is not None:
             settings.settings["address"] = address
@@ -105,6 +114,49 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
         if ok:
             self.sendcmd_hostname(hostname)
 
+    def actionenvvar_trigger(self):
+        logger.debug("action hostname triggered")
+
+        config = dict()
+        cmd_output = self.sendcmd_config_list()
+        if cmd_output is None:
+            return
+        for line in cmd_output.decode().split("\r\n"):
+            if re.match("[a-zA-Z0-9_]+=.*", line):
+                k, v = line.split("=", 2)
+                config[k] = v
+
+        form = environmentvariables.EnvironmentVariablesForm(config)
+        if form.exec():
+            config_new = form.get_config()
+            for confname, prev_val in config.items():
+                cur_val = config_new[confname]
+                if prev_val != cur_val:
+                    print("Change: %s->%s" % (prev_val, cur_val))
+                    self.sendcmd_config(confname, cur_val)
+
+    def actionaddmeter_trigger(self):
+        self.metercache.create_meter()
+
+    def image_info(self, filename):
+        return flasher.image_info(filename)
+
+    def actionflash_trigger(self):
+        form = flashimageform.FlashImageForm(self)
+        if form.exec():
+            self.handle_stop()
+
+            progress = progressbarform.ProgressBarForm(
+                    lambda cb: flasher.flash(form.filename, port=settings.settings["port"], progress_cb=cb),
+                    "Flashing Image",
+                    "Flashing Image..."
+            )
+
+            if progress.exec():
+                print("Ok")
+            else:
+                print("Fail")
+
     def http_radio_clicked(self):
         logger.debug("http radio pressed")
         self.switch_ui_http()
@@ -148,15 +200,21 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
     def handle_start(self):
         if settings.settings["sharingEnabled"]:
             self.stop()
+        self.metercache.copy_to_settings()
+        self.sensorset.set_sensors(self.metercache.get_sensor_list(settings.settings["sensor_config"]))
         if settings.settings["mode"] == connector.MODE_SERIAL:
             port = self.serial_combo.currentText().strip()
             settings.settings["port"] = port
+            for index, config in enumerate(settings.settings["sensor_config"]):
+                self.sendcmd_sensorconfig(index, config)
             if not self.start(connector.MODE_SERIAL, port):
                 return
             self.statusbar.showMessage("Port: %s" % port)
         elif settings.settings["mode"] == connector.MODE_HTTP:
             address = self.__prefix_http(self.http_le.text().strip())
             settings.settings["address"] = address
+            for index, config in enumerate(settings.settings["sensor_config"]):
+                self.sendhttp_sensorconfig(index, config)
             if not self.start(connector.MODE_HTTP, address):
                 return
             self.statusbar.showMessage("Address: %s" % address)

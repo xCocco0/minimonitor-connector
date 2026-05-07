@@ -3,7 +3,7 @@
 
 @brief Complete Qt designer generated class for the about form
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -41,7 +41,7 @@ class AboutForm(QDialog, aboutform_base.Ui_About):
         +"Report a bug: <a href=\"https://github.com/xCocco0/minimonitor-connector/issues/new/choose\">Github Issues</a><br>"
         +"<br>"
         +"Icons:<br>"
-        +"Vectors and icons by <a href=\"https://www.figma.com/community/file/1166831539721848736?ref=svgrepo.com\" target=\"_blank\">Solar Icons</a> in CC Attribution License via <a href=\"https://www.svgrepo.com/\" target=\"_blank\">SVG Repo</a>"
+        +"<a href=\"https://www.figma.com/community/file/1166831539721848736\" target=\"_blank\">Solar Icons</a> by 480 Design and R4IN80W licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\">CC BY 4.0</a>"
         )
 
 

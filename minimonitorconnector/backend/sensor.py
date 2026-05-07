@@ -3,7 +3,7 @@
 
 @brief OS independent sensor import
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 

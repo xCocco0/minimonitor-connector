@@ -5,13 +5,14 @@
 
 Handles serial sessions and handles data transmissions through serial or HTTP.
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
 import serial
 from serial.tools.list_ports import comports
 import requests
+import time
 
 from PySide6.QtCore import QReadWriteLock, QRunnable, QObject, QTimer, QThreadPool, Signal
 
@@ -28,17 +29,28 @@ MODE_HTTP = 2
 class ThreadSafeSerial(serial.Serial):
     def __init__(self, *a, **b):
         serial.Serial.__init__(self, *a, **b)
-        self.write_mutex = QReadWriteLock()
+        self.mutex = QReadWriteLock()
 
     def write(self, *a, **b):
-        self.write_mutex.lockForWrite()
+        self.mutex.lockForWrite()
         super().write(*a, **b)
-        self.write_mutex.unlock()
+        self.mutex.unlock()
 
     def read(self, *a, **b):
-        self.write_mutex.lockForRead()
-        super().write(*a, **b)
-        self.write_mutex.unlock()
+        self.mutex.lockForRead()
+        ret = super().read(*a, **b)
+        self.mutex.unlock()
+        return ret
+    
+    def write_and_read(self, cmd, wait_time):
+        self.mutex.lockForWrite()
+        super().read(self.in_waiting)
+        super().write(cmd)
+        time.sleep(wait_time)
+        ret = super().read(self.in_waiting)
+        self.mutex.unlock()
+        return ret
+
 
 iterations = 0
 
@@ -47,65 +59,76 @@ class Worker(QRunnable):
     class __connection(QObject):
         sensors_read = Signal(str)
 
-    sensorset = sensor.SensorSet()
+    #sensorset = sensor.SensorSet()
 
-    def __init__(self, mode, target, ser):
+    def __init__(self, mode, target, ser, sensorset):
         super().__init__()
         self.mode = mode
         self.target = target
         self.connection = self.__connection()
         self.serial = ser
+        self.sensorset = sensorset
 
     def run(self):
         global iterations
         v = self.__read_sensors()
 
-        self.connection.sensors_read.emit(""
-            +"<b>CPU Load</b> %.1f%%<br>"         % (v["cpu_load"])
-            +"<b>CPU Temperature</b> %.1f C<br>"  % (v["cpu_temp"])
-            +"<b>DRAM Used</b> %.1f GB<br>"       % (v["dram_used"])
-            +"<b>DRAM Free</b> %.1f GB<br>"       % (v["dram_free"])
-            +"<b>GPU Load</b> %.1f%%<br>"         % (v["gpu_load"])
-            +"<b>GPU Temperature</b> %.1f C<br>"  % (v["gpu_temp"])
-            #+"<b>GPU Memory used</b> %.1f GB<br>" % (v["gpu_mem_used"])
-            #+"<b>GPU Memory Total</b> %.1f GB<br>"% (v["gpu_mem_total"])
-            +"<b>FPS</b> %d<br>"                  % (v["fps"])
-        )
+        self.connection.sensors_read.emit("<br>".join(f"<b>{a}</b>: {round(b, 3)}" for a, b in v.items()))
 
         if self.mode == MODE_SERIAL:
 
-            cmd = b"\nset_sensor_all %u %u %u %u %u %u\n" % (
-                    round(v["cpu_load"]),
-                    round(v["cpu_temp"]),
-                    round(v["gpu_load"]),
-                    round(v["gpu_temp"]),
-                    max(0, v["fps"]),
-                    v["dram_used"]*1024,
-            )
-            
-            if iterations % settings.settings["general/skiptotaldram"] == 0:
-                cmd += b"set_sensor total_dram %u\n" % (1024*(v["dram_used"] + v["dram_free"]))
+            cmd = b""
+            for index, mconf in enumerate(settings.settings["sensor_config"]):
+                cmd += b"\nsetsensor %d" % index
+                try:
+                    if not mconf["enabled"]:
+                        continue
+                except KeyError as e:
+                    logger.error(f"Bad config: {mconf}")
+                    continue
+                for stype in ["sensor1", "sensor2", "sensorP"]:
+                    try:
+                        if mconf[stype]["enabled"]:
+                            s = mconf[stype]["name"]
+                            if "decimals" in mconf[stype]:
+                                prescaler = 10**mconf[stype]["decimals"]
+                            else:
+                                prescaler = 1
+                            cmd += b" %d" % int(self.sensorset.get(s)*prescaler)
+                            continue
+                    except KeyError as e:
+                        logger.warn(f"Cannot parse config entry {str(e)}: {mconf}")
+                    cmd += b" 0"
+            cmd += b"\n"
             self.__send_data_serial(cmd)
 
         elif self.mode == MODE_HTTP:
 
-            uri = b"/set_sensor?cpu_load=%d&cpu_temp=%u&gpu_load=%u&gpu_temp=%u&fps=%u&used_dram=%u" % (
-                    round(v["cpu_load"]),
-                    round(v["cpu_temp"]),
-                    round(v["gpu_load"]),
-                    round(v["gpu_temp"]),
-                    max(0, v["fps"]),
-                    v["dram_used"]*1024,
-            )
-
-            if iterations % settings.settings["general/skiptotaldram"] == 0:
-                uri += b"&total_dram=%u" % (1024*(v["dram_used"] + v["dram_free"]))
             
-            try:
-                self.__send_data_http(uri)
-            except Exception as e:
-                logger.error("Error sending data with HTTP: %s", str(e))
-                #self.show_data("Could not send HTTP request.")
+            for index, mconf in enumerate(settings.settings["sensor_config"]):
+                try:
+                    if not mconf["enabled"]:
+                        continue
+                except KeyError as e:
+                    logger.error(f"Bad config: {mconf}")
+                    continue
+                uri = "/setsensor?i=%d" % index
+                for stype, qkey in zip(["sensor1", "sensor2", "sensorP"], ["v1","v2","vP"]):
+                    try:
+                        if mconf[stype]["enabled"]:
+                            s = mconf[stype]["name"]
+                            if "decimals" in mconf[stype]:
+                                prescaler = 10**mconf[stype]["decimals"]
+                            else:
+                                prescaler = 1
+                            uri += "&%s=%d" % (qkey,int(self.sensorset.get(s)*prescaler))
+                    except KeyError as e:
+                        logger.warn(f"Cannot parse config entry {str(e)}: {mconf}")
+                try:
+                    self.__send_data_http(uri)
+                except Exception as e:
+                    logger.error("Error sending data with HTTP: %s", str(e))
+                    #self.show_data("Could not send HTTP request.")
 
         iterations += 1
 
@@ -117,24 +140,31 @@ class Worker(QRunnable):
         return v
     
     def __send_data_http(self, value):
-        logger.debug("http sending: %s%s", self.target, value.decode())
+        logger.debug("http sending: %s%s", self.target, str(value))
         try:
-            requests.get(self.target + value.decode())
+            requests.get(self.target + str(value))
         except requests.exceptions.RequestException as e:
             logger.error("Error sending get request: %s", str(e))
             return
 
     def __send_data_serial(self, value):
         logger.debug("serial sending: %s", value)
+        if not self.serial.is_open:
+            logger.error("Serial port is not open")
+            return
         try:
+            # force driver update on Windows
+            # this avoids deadlocks when device is disconnected
+            _ = self.serial.in_waiting
+
             self.serial.write(value)
         except serial.SerialException as e:
             logger.error("Error writing to serial: %s", str(e))
+            self.serial.cancel_write()
             return
 
 class Connector(object):
     
-
     def __init__(self):
         self.worker = QTimer()
         self.worker.timeout.connect(self.__work)
@@ -146,11 +176,14 @@ class Connector(object):
                 parity=settings.settings["serial/parity"],
                 rtscts=settings.settings["serial/rtscts"],
                 dsrdtr=settings.settings["serial/dsrdtr"],
+                write_timeout=settings.settings["general/period"]/1000,
+                #timeout=1
                 )
         if settings.settings["serial/rtscts"] == False:
             self.serial.rts = False
-        self.sensorset = None
         self.iterations = 0
+        self.sensorset = sensor.SensorSet()
+        self.mode = None
 
     def start(self, mode, target):
         
@@ -183,9 +216,6 @@ class Connector(object):
 
             logger.info("Starting: mode=%d, target=%s", self.mode, self.target)
 
-            if self.sensorset is None:
-                self.sensorset = sensor.SensorSet()
-
             return True
 
         else:
@@ -212,7 +242,7 @@ class Connector(object):
             logger.info("Already stopped")
         
     def __work(self):
-        t = Worker(self.mode, self.target, self.serial)
+        t = Worker(self.mode, self.target, self.serial, self.sensorset)
         t.connection.sensors_read.connect(self.show_data)
         QThreadPool.globalInstance().start(t)
 
@@ -220,25 +250,31 @@ class Connector(object):
         
         if self.serial is None:
             return
-        if self.serial.baudrate != settings.settings["serial/baudrate"]:
-            logger.info("Changing serial baudrate to %s", settings.settings["serial/baudrate"])
-            self.serial.baudrate = settings.settings["serial/baudrate"]
-        if self.serial.bytesize != settings.settings["serial/bytesize"]:
-            logger.info("Changing serial bytesize to %s", settings.settings["serial/bytesize"])
-            self.serial.bytesize = settings.settings["serial/bytesize"]
-        if self.serial.stopbits != settings.settings["serial/stopbits"]:
-            logger.info("Changing serial stopbits to %s", settings.settings["serial/stopbits"])
-            self.serial.stopbits = settings.settings["serial/stopbits"]
-        if self.serial.parity != settings.settings["serial/parity"]:
-            logger.info("Changing serial parity to %s", settings.settings["serial/parity"])
-            self.serial.parity = settings.settings["serial/parity"]
-        if self.serial.rtscts != settings.settings["serial/rtscts"]:
-            logger.info("Changing serial rtscts to %s", settings.settings["serial/rtscts"])
-            self.serial.rtscts = settings.settings["serial/rtscts"]
-        if self.serial.dsrdtr != settings.settings["serial/dsrdtr"]:
-            logger.info("Changing serial dsrdtr to %s", settings.settings["serial/dsrdtr"])
-            self.serial.dsrdtr = settings.settings["serial/dsrdtr"]
-
+        try:
+            if self.serial.baudrate != settings.settings["serial/baudrate"]:
+                logger.info("Changing serial baudrate to %s", settings.settings["serial/baudrate"])
+                self.serial.baudrate = settings.settings["serial/baudrate"]
+            if self.serial.bytesize != settings.settings["serial/bytesize"]:
+                logger.info("Changing serial bytesize to %s", settings.settings["serial/bytesize"])
+                self.serial.bytesize = settings.settings["serial/bytesize"]
+            if self.serial.stopbits != settings.settings["serial/stopbits"]:
+                logger.info("Changing serial stopbits to %s", settings.settings["serial/stopbits"])
+                self.serial.stopbits = settings.settings["serial/stopbits"]
+            if self.serial.parity != settings.settings["serial/parity"]:
+                logger.info("Changing serial parity to %s", settings.settings["serial/parity"])
+                self.serial.parity = settings.settings["serial/parity"]
+            if self.serial.rtscts != settings.settings["serial/rtscts"]:
+                logger.info("Changing serial rtscts to %s", settings.settings["serial/rtscts"])
+                self.serial.rtscts = settings.settings["serial/rtscts"]
+            if self.serial.dsrdtr != settings.settings["serial/dsrdtr"]:
+                logger.info("Changing serial dsrdtr to %s", settings.settings["serial/dsrdtr"])
+                self.serial.dsrdtr = settings.settings["serial/dsrdtr"]
+            if self.serial.write_timeout != settings.settings["general/period"]/1000:
+                logger.info("Changing serial write timeout to %s", settings.settings["general/period"]/1000)
+                self.serial.write_timeout = settings.settings["general/period"]/1000
+        except serial.SerialException as e:
+            logger.error("Error writing to serial: %s", str(e))
+        
     def __serial_connect(self, port):
         logger.debug("connecting to serial port %s", port)
         if self.serial.is_open:
@@ -255,33 +291,171 @@ class Connector(object):
         # override me
         pass
 
-    def __sendcmd(self, cmd):
+    def __sendcmd(self, cmd, wait_time=0):
+        ret = None
         if settings.settings["mode"] != MODE_SERIAL:
             logger.info("Not in serial mode")
-            return
+            return None
         try:
             self.__serial_connect(settings.settings["port"])
         except (ValueError, serial.SerialException) as e:
             logger.error("Error connecting to serial: %s", str(e))
-            return
+            self.show_data("Could not open serial port <i>%s</i>." % settings.settings["port"])
+            return None
         logger.debug("Sending command: %s", cmd)
         try:
-            self.serial.write(cmd)
+            #self.serial.write(cmd)
+            #print(self.serial.read_all())
+            ret = self.serial.write_and_read(cmd, wait_time)
         except serial.SerialException as e:
             logger.error("Error writing to serial: %s", str(e))
 
         if self.mode != MODE_SERIAL:
             logger.info("Closing serial port")
             self.serial.close()
+        
+        return ret
 
     def sendcmd_setwifi(self, ssid, psw):
-        self.__sendcmd(b"\nset_wifi ssid %s\nset_wifi password %s\n" % (ssid.encode(), psw.encode()))
+        self.__sendcmd(b"\nsetwifi -s %s ssid -p %s\n" % (ssid.encode(), psw.encode()))
     def sendcmd_hostname(self, hostname):
         self.__sendcmd(b"\nhostname %s\n" % hostname.encode())
     def sendcmd_runsntp(self):
-        self.__sendcmd(b"\nsntp_sync\n")
+        self.__sendcmd(b"\nsntpsync\n")
     def sendcmd_reboot(self):
         self.__sendcmd(b"\nreboot\n")
+    def sendcmd_sensorconfig(self, index, p):
+        cmd = "sensorconfig %d" % index
+        #  [-pw] <index> <label> [<format string>] [-M <int>] [-t <int>] [-c <int>]... [-s <int>] [-s <int>]
+
+        activ_tres = None
+        ws = 0
+        mult = 1
+        cs = 0
+        if "enabled" in p:
+            if p["enabled"]:
+                if "meter_label" in p:
+                    cmd += " \"%s\"" % p["meter_label"]
+                if "format" in p:
+                    cmd += " \"%s\"" % p["format"]
+                if "weak" in p:
+                    if p["weak"]:
+                        cmd += " -w"
+                if "wake_sensor" in p:
+                    cmd += " -W %d" % p["wake_sensor"]
+                    ws = p["wake_sensor"]
+                if "sensorP" in p:
+                    ps = p["sensorP"]
+                    if "enabled" in ps:
+                        if ps["enabled"]:
+                            cmd += " -p"
+                            if "panel_format" in p: # this is in p, not ps
+                                cmd += " -F \"%s\"" % p["panel_format"]
+                            if "treshold" in ps:
+                                cmd += " -S %d" % ps["treshold"]
+                                if ws == 2:
+                                    activ_tres = ps["treshold"]
+                if "sensor1" in p:
+                    ps = p["sensor1"]     
+                    if "decimals" in ps:
+                        cmd += " -d %d" % ps["decimals"]
+                        mult = 10**ps["decimals"]
+                    if "max" in ps:
+                        cmd += " -M %d" % (ps["max"]*mult)
+                    if "treshold" in ps and ws == 0:
+                        activ_tres = ps["treshold"]*mult
+                if "sensor2" in p:
+                    ps = p["sensor2"]
+                    if "enabled" in ps:
+                        if p["enabled"] and "treshold" in ps and ws == 1:
+                            activ_tres = ps["treshold"]
+                if activ_tres is not None:
+                    cmd += " -a %d" % activ_tres
+                if "color_sensor" in p:
+                    cmd += " -C %d" % p["color_sensor"]
+                    cs = p["color_sensor"]
+                if "color_treshold" in p:
+                    cmd += "".join(" -s %d" % (t*(mult if cs == 0 else 1)) for t in p["color_treshold"])
+                if "timeout" in p:
+                    cmd += " -t %d" % p["timeout"]
+                if "color" in p:
+                    cmd += " -c " + " -c ".join("%#08x" % c for c in p["color"])
+
+        self.__sendcmd(b"\n" + cmd.encode() + b"\n\n", 0.1)
+
+    def sendcmd_config(self, key, value):
+        cmd = f"config {key} {value}"
+        self.__sendcmd(b"\n" + cmd.encode() + b"\n")
+
+    def sendcmd_config_list(self):
+        cmd = "config -a"
+        return self.__sendcmd(b"\n" + cmd.encode() + b"\n", wait_time = 0.100)
+
+    def __sendhttp(self, uri, params=None):
+        logger.debug("http sending: %s/%s", settings.settings["address"], uri)
+        try:
+            requests.get(settings.settings["address"] + "/" + uri, params=params)
+        except requests.exceptions.RequestException as e:
+            logger.error("Error sending get request: %s", str(e))
+            return
+
+    def sendhttp_sensorconfig(self, index, p):
+        activ_tres = None
+        ws = 0
+        params = {"i": index}
+        cs = 0
+        if "enabled" in p:
+            if p["enabled"]:
+                if "meter_label" in p:
+                    params["lbl"] = p["meter_label"]
+                if "format" in p:
+                    params["fmt"] = p["format"]
+                if "weak" in p:
+                    if p["weak"]:
+                        params["weak"] = 1
+                if "wake_sensor" in p:
+                    params["ws"] = p["wake_sensor"]
+                    ws = p["wake_sensor"]
+                if "sensorP" in p:
+                    ps = p["sensorP"]
+                    if "enabled" in ps:
+                        if ps["enabled"]:
+                            params["panel"] = 1
+                            if "panel_format" in p: # this is in p, not ps
+                                params["pfmt"] = p["panel_format"]
+                            if "treshold" in ps:
+                                params["ps"] = ps["treshold"]
+                                if ws == 2:
+                                    activ_tres = ps["treshold"]
+                if "sensor1" in p:
+                    ps = p["sensor1"]
+                    if "decimals" in ps:
+                        params["d"] = ps["decimals"]
+                        mult = 10**ps["decimals"]
+                    if "treshold" in ps and ws == 0:
+                        activ_tres = ps["treshold"]*mult
+                    if "max" in ps:
+                        params["max"] = ps["max"]*mult
+                if "sensor2" in p:
+                    ps = p["sensor2"]
+                    if "enabled" in ps:
+                        if p["enabled"] and "treshold" in ps and ws == 1:
+                            activ_tres = ps["treshold"]
+                if activ_tres is not None:
+                    params["a"] = activ_tres
+                if "color_sensor" in p:
+                    params["cs"] = p["color_sensor"]
+                    cs = p["color_sensor"]
+                if "color_treshold" in p:
+                    for i,c in enumerate(p["color_treshold"]):
+                        params["s%d" % i] = c * (mult if cs == 0 else 1)
+                if "timeout" in p:
+                    params["t"] = p["timeout"]
+                if "color" in p:
+                    for i,c in enumerate(p["color"]):
+                        params["c%d" % i] = "%#x" % c
+
+        self.__sendhttp("sensorconfig", params=params)
 
     def scan_devices(self):
         devs = []

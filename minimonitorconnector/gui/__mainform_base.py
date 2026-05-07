@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'MiniMonitor ConnectoraRjiSP.ui'
+## Form generated from reading UI file 'MiniMonitor ConnectorKUkkRk.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.4.3
 ##
@@ -17,24 +17,22 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QPushButton,
-    QRadioButton, QSizePolicy, QSpacerItem, QStatusBar,
-    QTextEdit, QToolBar, QVBoxLayout, QWidget)
+    QLabel, QLineEdit, QMainWindow, QMenu,
+    QMenuBar, QPushButton, QRadioButton, QScrollArea,
+    QSizePolicy, QSpacerItem, QStatusBar, QTabWidget,
+    QTextEdit, QToolButton, QVBoxLayout, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(333, 460)
+        MainWindow.resize(385, 548)
         icon = QIcon()
         icon.addFile(u"../res/icons8-cpu-96.png", QSize(), QIcon.Normal, QIcon.Off)
         MainWindow.setWindowIcon(icon)
         MainWindow.setIconSize(QSize(24, 24))
         self.actionreboot = QAction(MainWindow)
         self.actionreboot.setObjectName(u"actionreboot")
-        icon1 = QIcon()
-        icon1.addFile(u"../res/icons_flat/reboot512.png", QSize(), QIcon.Normal, QIcon.Off)
-        self.actionreboot.setIcon(icon1)
         self.actionsntp = QAction(MainWindow)
         self.actionsntp.setObjectName(u"actionsntp")
         self.actionsetwifi = QAction(MainWindow)
@@ -49,6 +47,12 @@ class Ui_MainWindow(object):
         self.actionabout.setObjectName(u"actionabout")
         self.actionhostname = QAction(MainWindow)
         self.actionhostname.setObjectName(u"actionhostname")
+        self.actionenvvar = QAction(MainWindow)
+        self.actionenvvar.setObjectName(u"actionenvvar")
+        self.actionaddmeter = QAction(MainWindow)
+        self.actionaddmeter.setObjectName(u"actionaddmeter")
+        self.actionflash = QAction(MainWindow)
+        self.actionflash.setObjectName(u"actionflash")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.verticalLayout_2 = QVBoxLayout(self.centralwidget)
@@ -113,13 +117,74 @@ class Ui_MainWindow(object):
 
         self.verticalLayout.addItem(self.middle_spacer)
 
-        self.output_te = QTextEdit(self.centralwidget)
+        self.main_tab = QTabWidget(self.centralwidget)
+        self.main_tab.setObjectName(u"main_tab")
+        self.main_tab_home = QWidget()
+        self.main_tab_home.setObjectName(u"main_tab_home")
+        self.verticalLayout_3 = QVBoxLayout(self.main_tab_home)
+        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.output_te = QTextEdit(self.main_tab_home)
         self.output_te.setObjectName(u"output_te")
-        self.output_te.setMinimumSize(QSize(0, 162))
-        self.output_te.setFrameShape(QFrame.Panel)
+        self.output_te.setFrameShape(QFrame.Box)
+        self.output_te.setFrameShadow(QFrame.Plain)
         self.output_te.setReadOnly(True)
 
-        self.verticalLayout.addWidget(self.output_te)
+        self.verticalLayout_3.addWidget(self.output_te)
+
+        self.main_tab.addTab(self.main_tab_home, "")
+        self.main_tab_config = QWidget()
+        self.main_tab_config.setObjectName(u"main_tab_config")
+        self.verticalLayout_5 = QVBoxLayout(self.main_tab_config)
+        self.verticalLayout_5.setObjectName(u"verticalLayout_5")
+        self.meter_scroll = QScrollArea(self.main_tab_config)
+        self.meter_scroll.setObjectName(u"meter_scroll")
+        self.meter_scroll.setFrameShape(QFrame.Box)
+        self.meter_scroll.setFrameShadow(QFrame.Plain)
+        self.meter_scroll.setWidgetResizable(True)
+        self.meter_scroll_cont = QWidget()
+        self.meter_scroll_cont.setObjectName(u"meter_scroll_cont")
+        self.meter_scroll_cont.setGeometry(QRect(0, 0, 339, 32))
+        sizePolicy = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.meter_scroll_cont.sizePolicy().hasHeightForWidth())
+        self.meter_scroll_cont.setSizePolicy(sizePolicy)
+        self.verticalLayout_4 = QVBoxLayout(self.meter_scroll_cont)
+        self.verticalLayout_4.setSpacing(0)
+        self.verticalLayout_4.setObjectName(u"verticalLayout_4")
+        self.verticalLayout_4.setContentsMargins(8, 0, 8, 0)
+        self.meter_list_frame = QWidget(self.meter_scroll_cont)
+        self.meter_list_frame.setObjectName(u"meter_list_frame")
+        self.meter_list_layout = QVBoxLayout(self.meter_list_frame)
+        self.meter_list_layout.setSpacing(0)
+        self.meter_list_layout.setObjectName(u"meter_list_layout")
+        self.meter_list_layout.setContentsMargins(0, 4, 0, 4)
+
+        self.verticalLayout_4.addWidget(self.meter_list_frame)
+
+        self.meter_plus_layout = QHBoxLayout()
+        self.meter_plus_layout.setObjectName(u"meter_plus_layout")
+        self.meter_plus_layout.setContentsMargins(0, 0, 0, 0)
+        self.meter_plus_btn = QToolButton(self.meter_scroll_cont)
+        self.meter_plus_btn.setObjectName(u"meter_plus_btn")
+        self.meter_plus_btn.setIconSize(QSize(24, 24))
+
+        self.meter_plus_layout.addWidget(self.meter_plus_btn)
+
+        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+
+        self.meter_plus_layout.addItem(self.horizontalSpacer)
+
+
+        self.verticalLayout_4.addLayout(self.meter_plus_layout)
+
+        self.meter_scroll.setWidget(self.meter_scroll_cont)
+
+        self.verticalLayout_5.addWidget(self.meter_scroll)
+
+        self.main_tab.addTab(self.main_tab_config, "")
+
+        self.verticalLayout.addWidget(self.main_tab)
 
         self.buttons_layout = QHBoxLayout()
         self.buttons_layout.setObjectName(u"buttons_layout")
@@ -149,24 +214,38 @@ class Ui_MainWindow(object):
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
-        self.toolBar = QToolBar(MainWindow)
-        self.toolBar.setObjectName(u"toolBar")
-        self.toolBar.setMovable(False)
-        MainWindow.addToolBar(Qt.TopToolBarArea, self.toolBar)
+        self.menubar = QMenuBar(MainWindow)
+        self.menubar.setObjectName(u"menubar")
+        self.menubar.setGeometry(QRect(0, 0, 385, 22))
+        self.device_menu = QMenu(self.menubar)
+        self.device_menu.setObjectName(u"device_menu")
+        self.connector_menu = QMenu(self.menubar)
+        self.connector_menu.setObjectName(u"connector_menu")
+        self.help_menu = QMenu(self.menubar)
+        self.help_menu.setObjectName(u"help_menu")
+        MainWindow.setMenuBar(self.menubar)
 
-        self.toolBar.addAction(self.actionreboot)
-        self.toolBar.addSeparator()
-        self.toolBar.addAction(self.actionstart)
-        self.toolBar.addAction(self.actionstop)
-        self.toolBar.addSeparator()
-        self.toolBar.addAction(self.actionhostname)
-        self.toolBar.addAction(self.actionsntp)
-        self.toolBar.addAction(self.actionsetwifi)
-        self.toolBar.addSeparator()
-        self.toolBar.addAction(self.actionsettings)
-        self.toolBar.addAction(self.actionabout)
+        self.menubar.addAction(self.connector_menu.menuAction())
+        self.menubar.addAction(self.device_menu.menuAction())
+        self.menubar.addAction(self.help_menu.menuAction())
+        self.device_menu.addAction(self.actionreboot)
+        self.device_menu.addSeparator()
+        self.device_menu.addAction(self.actionsetwifi)
+        self.device_menu.addAction(self.actionhostname)
+        self.device_menu.addAction(self.actionenvvar)
+        self.device_menu.addAction(self.actionsntp)
+        self.device_menu.addSeparator()
+        self.device_menu.addAction(self.actionflash)
+        self.connector_menu.addAction(self.actionstart)
+        self.connector_menu.addAction(self.actionstop)
+        self.connector_menu.addSeparator()
+        self.connector_menu.addAction(self.actionsettings)
+        self.help_menu.addAction(self.actionabout)
 
         self.retranslateUi(MainWindow)
+
+        self.main_tab.setCurrentIndex(0)
+
 
         QMetaObject.connectSlotsByName(MainWindow)
     # setupUi
@@ -177,7 +256,7 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(tooltip)
         self.actionreboot.setToolTip(QCoreApplication.translate("MainWindow", u"Reboot device", None))
 #endif // QT_CONFIG(tooltip)
-        self.actionsntp.setText(QCoreApplication.translate("MainWindow", u"SNTP", None))
+        self.actionsntp.setText(QCoreApplication.translate("MainWindow", u"Trigger SNTP", None))
 #if QT_CONFIG(tooltip)
         self.actionsntp.setToolTip(QCoreApplication.translate("MainWindow", u"Trigger SNTP sync", None))
 #endif // QT_CONFIG(tooltip)
@@ -205,13 +284,27 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(tooltip)
         self.actionhostname.setToolTip(QCoreApplication.translate("MainWindow", u"Set hostname", None))
 #endif // QT_CONFIG(tooltip)
+        self.actionenvvar.setText(QCoreApplication.translate("MainWindow", u"Environment variables", None))
+        self.actionaddmeter.setText(QCoreApplication.translate("MainWindow", u"Add meter", None))
+#if QT_CONFIG(tooltip)
+        self.actionaddmeter.setToolTip(QCoreApplication.translate("MainWindow", u"Add a meter", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionflash.setText(QCoreApplication.translate("MainWindow", u"Flash New Image", None))
+#if QT_CONFIG(tooltip)
+        self.actionflash.setToolTip(QCoreApplication.translate("MainWindow", u"Flash New Image", None))
+#endif // QT_CONFIG(tooltip)
         self.serial_radio.setText(QCoreApplication.translate("MainWindow", u"Connect with serial", None))
         self.serial_lbl.setText(QCoreApplication.translate("MainWindow", u"Serial device", None))
         self.http_radio.setText(QCoreApplication.translate("MainWindow", u"Connect with HTTP", None))
         self.http_lbl.setText(QCoreApplication.translate("MainWindow", u"Address", None))
         self.http_le.setText(QCoreApplication.translate("MainWindow", u"http://minimonitor.local", None))
+        self.main_tab.setTabText(self.main_tab.indexOf(self.main_tab_home), QCoreApplication.translate("MainWindow", u"Home", None))
+        self.meter_plus_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.main_tab.setTabText(self.main_tab.indexOf(self.main_tab_config), QCoreApplication.translate("MainWindow", u"Sensor configuration", None))
         self.start_btn.setText(QCoreApplication.translate("MainWindow", u"Start", None))
         self.stop_btn.setText(QCoreApplication.translate("MainWindow", u"Stop", None))
-        self.toolBar.setWindowTitle(QCoreApplication.translate("MainWindow", u"toolBar", None))
+        self.device_menu.setTitle(QCoreApplication.translate("MainWindow", u"Device", None))
+        self.connector_menu.setTitle(QCoreApplication.translate("MainWindow", u"Connector", None))
+        self.help_menu.setTitle(QCoreApplication.translate("MainWindow", u"Help", None))
     # retranslateUi
 

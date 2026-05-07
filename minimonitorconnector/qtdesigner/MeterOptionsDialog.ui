@@ -1,0 +1,619 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MeterOptions</class>
+ <widget class="QDialog" name="MeterOptions">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>420</width>
+    <height>447</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Meter Options</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QTabWidget" name="main_tab">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="generaltab_widget">
+      <attribute name="title">
+       <string>General</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_11" stretch="0,0,0,0">
+       <item>
+        <layout class="QFormLayout" name="main_form">
+         <item row="0" column="0">
+          <widget class="QLabel" name="timeout_lbl">
+           <property name="toolTip">
+            <string>The timeout after which the meter is hidden.</string>
+           </property>
+           <property name="text">
+            <string>Timeout</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <layout class="QHBoxLayout" name="timeout_layout" stretch="1,0">
+           <item>
+            <widget class="QSpinBox" name="timeout_spin">
+             <property name="minimum">
+              <number>-2147483647</number>
+             </property>
+             <property name="maximum">
+              <number>2147483647</number>
+             </property>
+             <property name="value">
+              <number>5000</number>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="timeout_ms_lbl">
+             <property name="text">
+              <string>ms</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="sensorwake_lbl">
+           <property name="toolTip">
+            <string>If this sensor is above its activation treshold, reset timeout and show meter.</string>
+           </property>
+           <property name="text">
+            <string>Sensor driving wakeup</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QComboBox" name="sensorwake_combo">
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="format_lbl">
+           <property name="toolTip">
+            <string>C-style format string for the label next to the meter. Should contain exactly 1 integer format specifier (e.g., %d, %u, %x, ...). or at most 2 when a secondary sensor is used. The first argument is always the primary sensor, and the second the secondary sensor. You can use %1$d and %2$d to mix the primary and secondary sensor in different orders.</string>
+           </property>
+           <property name="text">
+            <string>Format string</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QLineEdit" name="format_le">
+           <property name="text">
+            <string>%d</string>
+           </property>
+           <property name="maxLength">
+            <number>64</number>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="weak_check">
+         <property name="toolTip">
+          <string>Weak meters are automatically hidden when all the currently shown meters on the screen are 
+weak.</string>
+         </property>
+         <property name="whatsThis">
+          <string/>
+         </property>
+         <property name="text">
+          <string>Weak</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="meterbar_group">
+         <property name="title">
+          <string>Meter Bar</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_12">
+          <item>
+           <layout class="QFormLayout" name="meterbar_form">
+            <item row="0" column="0">
+             <widget class="QLabel" name="meterlabel_lbl">
+              <property name="toolTip">
+               <string>Label to display inside the meter bar.</string>
+              </property>
+              <property name="text">
+               <string>Meter label</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="meterlabel_le">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="maxLength">
+               <number>64</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="color0_lbl">
+              <property name="toolTip">
+               <string>Meter bar color when sensor value &lt; warning treshold.</string>
+              </property>
+              <property name="text">
+               <string>Base color</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QSpinBox" name="color0_spin">
+              <property name="buttonSymbols">
+               <enum>QAbstractSpinBox::NoButtons</enum>
+              </property>
+              <property name="prefix">
+               <string>0x</string>
+              </property>
+              <property name="maximum">
+               <number>16777215</number>
+              </property>
+              <property name="singleStep">
+               <number>0</number>
+              </property>
+              <property name="value">
+               <number>11656689</number>
+              </property>
+              <property name="displayIntegerBase">
+               <number>16</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="colortreshold1_lbl">
+              <property name="toolTip">
+               <string>Write 0 to disable.</string>
+              </property>
+              <property name="text">
+               <string>Warning treshold</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QSpinBox" name="colortreshold1_spin">
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>2147483647</number>
+              </property>
+              <property name="value">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="color1_lbl">
+              <property name="toolTip">
+               <string>Meter bar color when warning treshold &lt; sensor value &lt; alert treshold.</string>
+              </property>
+              <property name="text">
+               <string>Warning color</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QSpinBox" name="color1_spin">
+              <property name="buttonSymbols">
+               <enum>QAbstractSpinBox::NoButtons</enum>
+              </property>
+              <property name="prefix">
+               <string>0x</string>
+              </property>
+              <property name="maximum">
+               <number>16777215</number>
+              </property>
+              <property name="singleStep">
+               <number>0</number>
+              </property>
+              <property name="value">
+               <number>15065468</number>
+              </property>
+              <property name="displayIntegerBase">
+               <number>16</number>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="0">
+             <widget class="QLabel" name="colortreshold2_lbl">
+              <property name="toolTip">
+               <string>Write 0 to disable.</string>
+              </property>
+              <property name="text">
+               <string>Alert treshold</string>
+              </property>
+             </widget>
+            </item>
+            <item row="4" column="1">
+             <widget class="QSpinBox" name="colortreshold2_spin">
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>2147483647</number>
+              </property>
+              <property name="value">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+            <item row="5" column="0">
+             <widget class="QLabel" name="color2_lbl">
+              <property name="toolTip">
+               <string>Meter bar color when sensor value &gt; alert treshold.</string>
+              </property>
+              <property name="text">
+               <string>Alert color</string>
+              </property>
+             </widget>
+            </item>
+            <item row="5" column="1">
+             <widget class="QSpinBox" name="color2_spin">
+              <property name="buttonSymbols">
+               <enum>QAbstractSpinBox::NoButtons</enum>
+              </property>
+              <property name="prefix">
+               <string>0x</string>
+              </property>
+              <property name="maximum">
+               <number>16777215</number>
+              </property>
+              <property name="singleStep">
+               <number>0</number>
+              </property>
+              <property name="value">
+               <number>15228277</number>
+              </property>
+              <property name="displayIntegerBase">
+               <number>16</number>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="0">
+             <widget class="QLabel" name="sensorcolor_lbl">
+              <property name="toolTip">
+               <string>The sensor used to choose the colors. Note: the meter bar fill percentage is always derived from the primary sensor.</string>
+              </property>
+              <property name="text">
+               <string>Sensor driving colors</string>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="1">
+             <widget class="QComboBox" name="sensorcolor_combo">
+              <property name="sizeAdjustPolicy">
+               <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="sensor_widget">
+      <attribute name="title">
+       <string>Sensor</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_10">
+       <item>
+        <layout class="QFormLayout" name="top_form">
+         <item row="0" column="0">
+          <widget class="QLabel" name="sensor1_lbl">
+           <property name="toolTip">
+            <string>The sensor to use to derive the meter bar fill percentage.</string>
+           </property>
+           <property name="text">
+            <string>Primary sensor</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QComboBox" name="sensor1_combo">
+           <property name="sizeAdjustPolicy">
+            <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="maxval_lbl">
+           <property name="toolTip">
+            <string>The value that denotes a 100% filled bar.</string>
+           </property>
+           <property name="text">
+            <string>Max Value</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QSpinBox" name="maxval_spin">
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>2147483647</number>
+           </property>
+           <property name="value">
+            <number>100</number>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="decimals_lbl">
+           <property name="toolTip">
+            <string>Number of decimals to transmit.</string>
+           </property>
+           <property name="text">
+            <string>Decimals</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QSpinBox" name="decimals_spin">
+           <property name="maximum">
+            <number>6</number>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="sensor1tresholdA_lbl">
+           <property name="toolTip">
+            <string>If the value transmitted is below this value for more of the timeout duration, the meter will be hidden.</string>
+           </property>
+           <property name="text">
+            <string>Activatation treshold</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QSpinBox" name="sensor1tresholdA_spin">
+           <property name="minimum">
+            <number>0</number>
+           </property>
+           <property name="maximum">
+            <number>2147483647</number>
+           </property>
+           <property name="value">
+            <number>0</number>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="sensor2_group">
+         <property name="toolTip">
+          <string>Sample a secondary sensor that can either be used in the format string or to change the color of the meter bar.</string>
+         </property>
+         <property name="title">
+          <string>Use secondary sensor</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_5">
+          <item>
+           <layout class="QFormLayout" name="sensor2_form">
+            <item row="0" column="0">
+             <widget class="QLabel" name="sensor2_lbl">
+              <property name="toolTip">
+               <string>The secondary sensor.</string>
+              </property>
+              <property name="text">
+               <string>Secondary sensor</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="sensor2_combo">
+              <property name="sizeAdjustPolicy">
+               <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="sensor2tresholdA_lbl">
+              <property name="toolTip">
+               <string>If the value transmitted is below this value for more of the timeout duration, the meter will be hidden.</string>
+              </property>
+              <property name="text">
+               <string>Activation treshold</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QSpinBox" name="sensor2tresholdA_spin">
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>2147483647</number>
+              </property>
+              <property name="value">
+               <number>0</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="sensorP_group">
+         <property name="toolTip">
+          <string>Read a different sensor and show this value on the panel.</string>
+         </property>
+         <property name="title">
+          <string>Show a sensor on the panel</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_6">
+          <item>
+           <layout class="QFormLayout" name="sensorP_form">
+            <item row="0" column="0">
+             <widget class="QLabel" name="panelsensor_lbl">
+              <property name="text">
+               <string>Sensor to show on panel</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="panelsensor_combo">
+              <property name="sizeAdjustPolicy">
+               <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="panelformat_lbl">
+              <property name="toolTip">
+               <string>The format string to use for the panel text. At most 1 argument should be used.</string>
+              </property>
+              <property name="text">
+               <string>Panel format string</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLineEdit" name="panelformat_le">
+              <property name="text">
+               <string>%d</string>
+              </property>
+              <property name="maxLength">
+               <number>64</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="paneltresholdA_lbl">
+              <property name="toolTip">
+               <string>Only update the panel when the sensor of above (or equal) this value.</string>
+              </property>
+              <property name="text">
+               <string>Panel activation treshold</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QSpinBox" name="paneltresholdA_spin">
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>2147483647</number>
+              </property>
+              <property name="value">
+               <number>1</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_2">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout" stretch="0,0,0,1,0">
+     <item>
+      <widget class="QPushButton" name="export_btn">
+       <property name="text">
+        <string>Export</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="import_btn">
+       <property name="text">
+        <string>Import</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="defaults_btn">
+       <property name="text">
+        <string>Reset Defaults</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="save_btn">
+       <property name="text">
+        <string>Save</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

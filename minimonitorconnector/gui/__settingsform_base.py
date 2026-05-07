@@ -47,15 +47,15 @@ class Ui_SettingsForm(object):
 
         self.general_layout.setWidget(0, QFormLayout.FieldRole, self.period_le)
 
-        self.dramskip_lbl = QLabel(self.general_tab)
-        self.dramskip_lbl.setObjectName(u"dramskip_lbl")
+        # self.dramskip_lbl = QLabel(self.general_tab)
+        # self.dramskip_lbl.setObjectName(u"dramskip_lbl")
 
-        self.general_layout.setWidget(1, QFormLayout.LabelRole, self.dramskip_lbl)
+        # self.general_layout.setWidget(1, QFormLayout.LabelRole, self.dramskip_lbl)
 
-        self.dramskip_spin = QSpinBox(self.general_tab)
-        self.dramskip_spin.setObjectName(u"dramskip_spin")
+        # self.dramskip_spin = QSpinBox(self.general_tab)
+        # self.dramskip_spin.setObjectName(u"dramskip_spin")
 
-        self.general_layout.setWidget(1, QFormLayout.FieldRole, self.dramskip_spin)
+        # self.general_layout.setWidget(1, QFormLayout.FieldRole, self.dramskip_spin)
 
 
         self.verticalLayout.addLayout(self.general_layout)
@@ -157,10 +157,6 @@ class Ui_SettingsForm(object):
         self.period_lbl.setToolTip(QCoreApplication.translate("SettingsForm", u"The period of the task which reads the sensor and sends the data to the MiniMonitor. This value is in milliseconds.", None))
 #endif // QT_CONFIG(tooltip)
         self.period_lbl.setText(QCoreApplication.translate("SettingsForm", u"Sampling period", None))
-#if QT_CONFIG(tooltip)
-        self.dramskip_lbl.setToolTip(QCoreApplication.translate("SettingsForm", u"Since the total DRAM is constant, it is only sent the first time and every N iterations, where N is the value of this setting.", None))
-#endif // QT_CONFIG(tooltip)
-        self.dramskip_lbl.setText(QCoreApplication.translate("SettingsForm", u"Send total DRAM skip loops", None))
         self.settings_tab.setTabText(self.settings_tab.indexOf(self.general_tab), QCoreApplication.translate("SettingsForm", u"General", None))
         self.baudrate_lbl.setText(QCoreApplication.translate("SettingsForm", u"Baudrate", None))
         self.databits_lbl.setText(QCoreApplication.translate("SettingsForm", u"Data bits", None))

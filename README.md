@@ -3,6 +3,20 @@
 
 This is a simple Python Qt application that reads and sends data to an ESP32 [MiniMonitor](https://github.com/xCocco0/esp-minimonitor). 
 
+**Features**:
+- collect data from hardware sensors and pushes the data to a connected device (supports both serial and HTTP)
+- customize meter bar appearance
+- configure device (set environment variables amd wifi credentials) without connecting to serial interface
+- integrated `esptool.py` for flashing new images to device
+
+## Quick install
+
+Only for Windows, you can download the msi installer or a zip archive with the compiled
+project from the releases page, without worrying about dependencies.
+
+If you want to run automatically the application at startup, you can run `schedule_at_startup.bat`
+from the installation folder.
+
 ## Requirements
 
 Python modules required:
@@ -11,6 +25,7 @@ Python modules required:
 pip install pyside6
 pip install requests
 pip install pyserial
+pip install esptool
 ```
 
 ### Windows
@@ -64,14 +79,23 @@ To start sending data press the `start` button, to stop press `stop`. If you clo
 
 ### Menu bar functions
 
-- **Reboot** - restarts the ESP device.  
+- **Reboot**: triggers a software reboot.
 
-- **SNTP Sync** - manually triggers an SNTP time synchronisation.  
+- **SNTP Sync**: manually triggers an SNTP time synchronisation.
 
-- **Set Wi‑Fi configuration** - prompts for an SSID and password to be sent to the ESP for WiFi configuration.
+- **Set WiFi configuration**: prompts for an SSID and password to be sent to the ESP for WiFi configuration.
 
-- **Settings** - adjust the app-related configuration, such as the update period and the serial configuration.
+- **Set hostname**: sets a new hostname to advertize through mDNS.
 
+- **Flash new image**: flashes the chosen binary image to the device with ESP's `esptool.py`.
 
+- **Settings**: adjust the app-related configuration, such as the update period and the serial configuration.
 
+## Customize meter bar
 
+You can customize the meter configuration in the `Sensor configuration` tab.
+
+The settings will be stored locally and send to the device every time the `Start` button is pressed.
+
+It is possible to import/export the settings as JSON file. You can find some ready-to-use
+examples in [utils/](utils) directory.

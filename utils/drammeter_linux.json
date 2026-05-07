@@ -1,0 +1,31 @@
+{
+    "weak": true,
+    "format": "%d/16G",
+    "meter_label": "DRAM",
+    "panel_format": "%d",
+    "timeout": 10000,
+    "color": [
+        11656689,
+        15065468,
+        15228277
+    ],
+    "color_treshold": [
+        6,
+        12
+    ],
+    "sensor1": {
+        "enabled": true,
+        "name": "system.memory_gib.used",
+        "max": 16,
+        "decimals": 1,
+        "treshold": 0
+    },
+    "sensor2": {
+        "enabled": false
+    },
+    "sensorP": {
+        "enabled": false
+    },
+    "wake_sensor": 0,
+    "color_sensor": 0
+}

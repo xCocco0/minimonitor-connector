@@ -3,7 +3,7 @@
 
 @brief Complete Qt designer generated class for the main form
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -66,10 +66,22 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         icon = icon_accent.IconAccent(icons.ICON_HOSTNAME)
         self.actionhostname.setIcon(icon)
         self.actions.append(self.actionhostname)
-        
+
+        icon = icon_accent.IconAccent(icons.ICON_ENVVAR)
+        self.actionenvvar.setIcon(icon)
+        self.actions.append(self.actionenvvar)
+
+        icon = icon_accent.IconAccent(icons.ICON_ADD)
+        self.actionaddmeter.setIcon(icon)
+        self.actions.append(self.actionaddmeter)
+
+        icon = icon_accent.IconAccent(icons.ICON_FLASH)
+        self.actionflash.setIcon(icon)
+        self.actions.append(self.actionflash)
+
         # connect actions
 
-        self.toolBar.actionTriggered.connect (self.actionany_trigger)
+        self.menubar.triggered.connect       (self.actionany_trigger)
         self.actionreboot.triggered.connect  (self.actionreboot_trigger)
         self.actionstart.triggered.connect   (self.actionstart_trigger)
         self.actionstop.triggered.connect    (self.actionstop_trigger)
@@ -78,11 +90,16 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         self.actionsettings.triggered.connect(self.actionsettings_trigger)
         self.actionabout.triggered.connect   (self.actionabout_trigger)
         self.actionhostname.triggered.connect(self.actionhostname_trigger)
+        self.actionenvvar.triggered.connect  (self.actionenvvar_trigger)
+        self.actionflash.triggered.connect   (self.actionflash_trigger)
         self.http_radio.clicked.connect      (self.http_radio_clicked)
         self.serial_radio.clicked.connect    (self.serial_radio_clicked)
         self.serial_combo.activated.connect  (self.serial_combo_activated)
         self.start_btn.clicked.connect       (self.start_btn_clicked)
         self.stop_btn.clicked.connect        (self.stop_btn_clicked)
+
+        self.meter_plus_btn.setDefaultAction(self.actionaddmeter)
+        self.actionaddmeter.triggered.connect(self.actionaddmeter_trigger)
 
         # complete status bar
         
@@ -134,6 +151,8 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         pass
     def actionhostname_trigger(self):
         pass
+    def actionenvvar_trigger(self):
+        pass
     def http_radio_clicked(self):
         pass
     def serial_radio_clicked(self):
@@ -143,6 +162,10 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
     def start_btn_clicked(self):
         pass
     def stop_btn_clicked(self):
+        pass
+    def actionaddmeter_trigger(self):
+        pass
+    def actionflash_trigger(self):
         pass
 
     def sys_tray_activated(self, reason):
@@ -164,6 +187,8 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         self.actionsntp    .setEnabled(False)
         self.actionsetwifi .setEnabled(False)
         self.actionhostname.setEnabled(False)
+        self.actionenvvar  .setEnabled(False)
+        self.actionflash   .setEnabled(False)
 
     def switch_ui_http(self):
         self.serial_frame  .setEnabled(False)
@@ -172,6 +197,8 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         self.actionsntp    .setEnabled(False)
         self.actionsetwifi .setEnabled(False)
         self.actionhostname.setEnabled(False)
+        self.actionenvvar  .setEnabled(False)
+        self.actionflash   .setEnabled(False)
 
     def switch_ui_serial(self):
         self.serial_frame  .setEnabled(True)
@@ -180,6 +207,8 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         self.actionsntp    .setEnabled(True)
         self.actionsetwifi .setEnabled(True)
         self.actionhostname.setEnabled(True)
+        self.actionenvvar  .setEnabled(True)
+        self.actionflash   .setEnabled(True)
 
     def switch_ui_started(self):
         self.output_te.setEnabled(True)

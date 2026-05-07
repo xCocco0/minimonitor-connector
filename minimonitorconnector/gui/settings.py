@@ -3,13 +3,14 @@
 
 @brief Handles data persistency with Qt functions
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
 from PySide6.QtCore import QCoreApplication, QSettings
 
 import serial
+import json
 
 import logging
 logger = logging.getLogger(__name__)
@@ -25,9 +26,9 @@ settings_defaults = {
     "port":             "",
     "mode":             -1,
     "sharingEnabled":   False,
+    "sensor_config":    [],
     # general settings
-    "general/period":         3000,
-    "general/skiptotaldram":  10,
+    "general/period":   3000,
     # serial settings
     "serial/baudrate":  9600,
     "serial/bytesize":  serial.EIGHTBITS,
@@ -45,15 +46,17 @@ __qsettings = QSettings()
 def persist():
     logger.info("Storing settings into persistent storage")
     for key in settings.keys():
-        __qsettings.setValue(key, settings_to_str(key, settings[key]))
+        #__qsettings.setValue(key, settings_to_str(key, settings[key]))
+        __qsettings.setValue(key, __settings_to_qsettings(key, settings[key]))
 
 def fetch():
     logger.info("Retrieving settings from persistent storage")
     for key in settings.keys():
-        logger.debug(key)
         saved = __qsettings.value(key)
         if saved:
-            settings[key] = str_to_settings(key, saved)
+            logger.debug("%s=%s", key, str(saved))
+            #settings[key] = str_to_settings(key, saved)
+            settings[key] = __qsettings_to_settings(key, saved)
 
 def reset():
     __qsettings.clear()
@@ -105,7 +108,9 @@ def settings_to_str(key, value):
     if key in {"sharingEnabled", "serial/rtscts", "serial/dsrdtr"}:
         return "1" if value else ""
     elif key in {"serial/bytesize", "serial/stopbits", "serial/parity"}:
-        return  settings_to_str_dict[key][value]
+        return settings_to_str_dict[key][value]
+    elif key == "sensor_config":
+        return json.dumps(value)
     else:
         return str(value)
 
@@ -116,6 +121,15 @@ def str_to_settings(key, value):
         return  str_to_settings_dict[key][value]
     elif key in {"mode", "general/period", "general/skiptotaldram", "serial/baudrate"}:
         return int(value)
+    elif key == "sensor_config":
+        return json.loads(value)
     else:
         return str(value)
 
+def __settings_to_qsettings(key, value):
+    # handle special cases here
+    return settings_to_str(key, value)
+
+def __qsettings_to_settings(key, value):
+    # handle special cases here
+    return str_to_settings(key, value)

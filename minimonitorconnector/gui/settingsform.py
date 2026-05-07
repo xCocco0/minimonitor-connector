@@ -3,7 +3,7 @@
 
 @brief Complete Qt designer generated class for the settings form
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -55,7 +55,6 @@ class SettingsForm(QDialog, settingsform_base.Ui_SettingsForm):
     def save_btn_clicked(self):
         logger.debug("save button pressed")
         logger.debug("period = %s", self.period_le.text())
-        logger.debug("dramskip = %d", self.dramskip_spin.value())
         logger.debug("baudrate = %s", self.baudrate_combo.currentText())
         logger.debug("databits = %s", self.databits_combo.currentText())
         logger.debug("stopbits = %s", self.stopbits_combo.currentText())
@@ -67,8 +66,6 @@ class SettingsForm(QDialog, settingsform_base.Ui_SettingsForm):
         try:
             s["general/period"] = settings.str_to_settings("general/period",
                     self.period_le.text())
-            s["general/skiptotaldram"] = (
-                    self.dramskip_spin.value())
             s["serial/baudrate"] = settings.str_to_settings("serial/baudrate",
                     self.baudrate_combo.currentText())
             s["serial/bytesize"] = settings.str_to_settings("serial/bytesize",
@@ -101,7 +98,6 @@ class SettingsForm(QDialog, settingsform_base.Ui_SettingsForm):
     def update_ui_with_settings(self, s):
         self.period_le.setText(
                 settings.settings_to_str("general/period", s["general/period"]))
-        self.dramskip_spin.setValue(s["general/skiptotaldram"])
         self.baudrate_combo.setEditText(
                 settings.settings_to_str("serial/baudrate", s["serial/baudrate"]))
         self.databits_combo.setCurrentText(

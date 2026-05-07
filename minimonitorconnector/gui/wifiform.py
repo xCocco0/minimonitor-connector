@@ -3,7 +3,7 @@
 
 @brief Complete Qt designer generated class for the WiFi form
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 

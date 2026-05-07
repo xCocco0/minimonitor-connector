@@ -3,7 +3,7 @@
 
 @brief Python __init__ file with basic definitions
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 

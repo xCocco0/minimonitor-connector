@@ -5,7 +5,7 @@
 
 Parses input arguments and initializes Qt GUI.
 
-Copyright 2025 Francesco Aiello
+Copyright 2026 Francesco Aiello
 SPDX-License-Identifier: Apache-2.0
 """
 
@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication
 
 import minimonitorconnector
 
-import sys
+import sys  
 import os
 import argparse
 from contextlib import redirect_stdout, redirect_stderr

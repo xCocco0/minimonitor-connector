@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MiniMonitor Connector
+Comment=Connect to MiniMonitor device.
+Exec=/replace_with_your_path/minimonitor/env/bin/python /replace_with_your_path/minimonitor/src/run.py
+Terminal=false
+Icon=/replace_with_your_path/minimonitor/src/minimonitorconnector/res/icons/app.png
+Categories=Office;Graphics;Education;Presentation;

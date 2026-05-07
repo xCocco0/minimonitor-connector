@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>333</width>
-    <height>460</height>
+    <width>385</width>
+    <height>548</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -113,19 +113,146 @@
        </spacer>
       </item>
       <item>
-       <widget class="QTextEdit" name="output_te">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>162</height>
-         </size>
+       <widget class="QTabWidget" name="main_tab">
+        <property name="currentIndex">
+         <number>0</number>
         </property>
-        <property name="frameShape">
-         <enum>QFrame::Panel</enum>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
+        <widget class="QWidget" name="main_tab_home">
+         <attribute name="title">
+          <string>Home</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="verticalLayout_3">
+          <item>
+           <widget class="QTextEdit" name="output_te">
+            <property name="frameShape">
+             <enum>QFrame::Box</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Plain</enum>
+            </property>
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="main_tab_config">
+         <attribute name="title">
+          <string>Sensor configuration</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="verticalLayout_5">
+          <item>
+           <widget class="QScrollArea" name="meter_scroll">
+            <property name="frameShape">
+             <enum>QFrame::Box</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Plain</enum>
+            </property>
+            <property name="widgetResizable">
+             <bool>true</bool>
+            </property>
+            <widget class="QWidget" name="meter_scroll_cont">
+             <property name="geometry">
+              <rect>
+               <x>0</x>
+               <y>0</y>
+               <width>339</width>
+               <height>32</height>
+              </rect>
+             </property>
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_4">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>8</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>8</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="meter_list_frame" native="true">
+                <layout class="QVBoxLayout" name="meter_list_layout">
+                 <property name="spacing">
+                  <number>0</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>4</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>4</number>
+                 </property>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="meter_plus_layout">
+                <property name="leftMargin">
+                 <number>0</number>
+                </property>
+                <property name="topMargin">
+                 <number>0</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QToolButton" name="meter_plus_btn">
+                  <property name="text">
+                   <string>Add</string>
+                  </property>
+                  <property name="iconSize">
+                   <size>
+                    <width>24</width>
+                    <height>24</height>
+                   </size>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+           </widget>
+          </item>
+         </layout>
+        </widget>
        </widget>
       </item>
       <item>
@@ -164,36 +291,48 @@
    </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
-  <widget class="QToolBar" name="toolBar">
-   <property name="windowTitle">
-    <string>toolBar</string>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>385</width>
+     <height>22</height>
+    </rect>
    </property>
-   <property name="movable">
-    <bool>false</bool>
-   </property>
-   <attribute name="toolBarArea">
-    <enum>TopToolBarArea</enum>
-   </attribute>
-   <attribute name="toolBarBreak">
-    <bool>false</bool>
-   </attribute>
-   <addaction name="actionreboot"/>
-   <addaction name="separator"/>
-   <addaction name="actionstart"/>
-   <addaction name="actionstop"/>
-   <addaction name="separator"/>
-   <addaction name="actionsntp"/>
-   <addaction name="actionsetwifi"/>
-   <addaction name="actionhostname"/>
-   <addaction name="separator"/>
-   <addaction name="actionsettings"/>
-   <addaction name="actionabout"/>
+   <widget class="QMenu" name="device_menu">
+    <property name="title">
+     <string>Device</string>
+    </property>
+    <addaction name="actionreboot"/>
+    <addaction name="separator"/>
+    <addaction name="actionsetwifi"/>
+    <addaction name="actionhostname"/>
+    <addaction name="actionenvvar"/>
+    <addaction name="actionsntp"/>
+    <addaction name="separator"/>
+    <addaction name="actionflash"/>
+   </widget>
+   <widget class="QMenu" name="connector_menu">
+    <property name="title">
+     <string>Connector</string>
+    </property>
+    <addaction name="actionstart"/>
+    <addaction name="actionstop"/>
+    <addaction name="separator"/>
+    <addaction name="actionsettings"/>
+   </widget>
+   <widget class="QMenu" name="help_menu">
+    <property name="title">
+     <string>Help</string>
+    </property>
+    <addaction name="actionabout"/>
+   </widget>
+   <addaction name="connector_menu"/>
+   <addaction name="device_menu"/>
+   <addaction name="help_menu"/>
   </widget>
   <action name="actionreboot">
-   <property name="icon">
-    <iconset>
-     <normaloff>../res/icons_flat/reboot512.png</normaloff>../res/icons_flat/reboot512.png</iconset>
-   </property>
    <property name="text">
     <string>Reboot</string>
    </property>
@@ -203,7 +342,7 @@
   </action>
   <action name="actionsntp">
    <property name="text">
-    <string>SNTP</string>
+    <string>Trigger SNTP</string>
    </property>
    <property name="toolTip">
     <string>Trigger SNTP sync</string>
@@ -255,6 +394,27 @@
    </property>
    <property name="toolTip">
     <string>Set hostname</string>
+   </property>
+  </action>
+  <action name="actionenvvar">
+   <property name="text">
+    <string>Environment variables</string>
+   </property>
+  </action>
+  <action name="actionaddmeter">
+   <property name="text">
+    <string>Add meter</string>
+   </property>
+   <property name="toolTip">
+    <string>Add a meter</string>
+   </property>
+  </action>
+  <action name="actionflash">
+   <property name="text">
+    <string>Flash New Image</string>
+   </property>
+   <property name="toolTip">
+    <string>Flash New Image</string>
    </property>
   </action>
  </widget>

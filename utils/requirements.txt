@@ -1,0 +1,4 @@
+PySide6-Essentials~=6.6
+pyserial==3.5
+requests>=2.27.1
+esptool>=5.2.0

@@ -8,6 +8,6 @@ SPDX-License-Identifier: Apache-2.0
 """
 
 VERSION_MAJOR=0
-VERSION_MINOR=1
+VERSION_MINOR=2
 VERSION="%u.%u" % (VERSION_MAJOR, VERSION_MINOR)
 __version__ = VERSION

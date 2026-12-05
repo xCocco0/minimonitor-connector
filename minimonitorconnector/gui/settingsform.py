@@ -1,5 +1,5 @@
 """
-@file settingsform.py
+@file
 
 @brief Complete Qt designer generated class for the settings form
 

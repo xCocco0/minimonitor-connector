@@ -1,5 +1,5 @@
 """
-@file meterwidget.py
+@file
 
 @brief Complete Qt designer generated class for the about form
 

@@ -1,5 +1,5 @@
 """
-@file progressbarform.py
+@file
 
 @brief Complete Qt designer generated class for the progressbar form
 

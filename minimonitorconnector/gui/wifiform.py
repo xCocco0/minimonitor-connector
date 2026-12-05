@@ -1,5 +1,5 @@
 """
-@file wifiform.py
+@file
 
 @brief Complete Qt designer generated class for the WiFi form
 

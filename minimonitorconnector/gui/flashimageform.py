@@ -1,5 +1,5 @@
 """
-@file flashimageform.py
+@file
 
 @brief Complete Qt designer generated class for the flashimage form
 

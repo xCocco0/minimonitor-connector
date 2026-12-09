@@ -1,5 +1,5 @@
 """
-@file mainform.py
+@file
 
 @brief Complete Qt designer generated class for the main form
 
@@ -75,6 +75,10 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
         self.actionaddmeter.setIcon(icon)
         self.actions.append(self.actionaddmeter)
 
+        icon = icon_accent.IconAccent(icons.ICON_ADD)
+        self.actionaddusbcontrol.setIcon(icon)
+        self.actions.append(self.actionaddusbcontrol)
+
         icon = icon_accent.IconAccent(icons.ICON_FLASH)
         self.actionflash.setIcon(icon)
         self.actions.append(self.actionflash)
@@ -100,6 +104,9 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
 
         self.meter_plus_btn.setDefaultAction(self.actionaddmeter)
         self.actionaddmeter.triggered.connect(self.actionaddmeter_trigger)
+
+        self.hid_plus_btn.setDefaultAction(self.actionaddusbcontrol)
+        self.actionaddusbcontrol.triggered.connect(self.actionaddusbcontrol_trigger)
 
         # complete status bar
         
@@ -164,6 +171,8 @@ class MainForm(QMainWindow, mainform_base.Ui_MainWindow):
     def stop_btn_clicked(self):
         pass
     def actionaddmeter_trigger(self):
+        pass
+    def actionaddusbcontrol_trigger(self):
         pass
     def actionflash_trigger(self):
         pass

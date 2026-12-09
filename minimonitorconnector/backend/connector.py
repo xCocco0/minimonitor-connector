@@ -13,6 +13,7 @@ import serial
 from serial.tools.list_ports import comports
 import requests
 import time
+import re
 
 from PySide6.QtCore import QReadWriteLock, QRunnable, QObject, QTimer, QThreadPool, Signal
 
@@ -304,11 +305,19 @@ class Connector(object):
             return None
         logger.debug("Sending command: %s", cmd)
         try:
-            #self.serial.write(cmd)
-            #print(self.serial.read_all())
-            ret = self.serial.write_and_read(cmd, wait_time)
+            ret = self.serial.write_and_read(cmd + b'\n', wait_time)
+            if len(ret) > 0:
+                # format: "...cmd\nOUTPUT\nOF\nTHE\nCOMMAND\nminimonitor>"
+                # strip command echo at beginning and hostname at the end (note: hostname may vary)
+                ret = ret[len(cmd) + ret.index(cmd.strip()): ret.rindex(b"\n")].strip()
+                # remove the ESP_LOGx prints
+                ret = re.sub(b"^[DIWE] .+:.*\n", b"", ret, re.MULTILINE)
         except serial.SerialException as e:
             logger.error("Error writing to serial: %s", str(e))
+        except ValueError as e:
+            if wait_time > 0:
+                # we only care about formatting output if wait_time is > 0
+                logger.error("Error parsing output: %s", str(e))
 
         if self.mode != MODE_SERIAL:
             logger.info("Closing serial port")
@@ -317,13 +326,13 @@ class Connector(object):
         return ret
 
     def sendcmd_setwifi(self, ssid, psw):
-        self.__sendcmd(b"\nsetwifi -s %s ssid -p %s\n" % (ssid.encode(), psw.encode()))
+        self.__sendcmd(b"setwifi -s %s ssid -p %s" % (ssid.encode(), psw.encode()))
     def sendcmd_hostname(self, hostname):
-        self.__sendcmd(b"\nhostname %s\n" % hostname.encode())
+        self.__sendcmd(b"hostname %s" % hostname.encode())
     def sendcmd_runsntp(self):
-        self.__sendcmd(b"\nsntpsync\n")
+        self.__sendcmd(b"sntpsync")
     def sendcmd_reboot(self):
-        self.__sendcmd(b"\nreboot\n")
+        self.__sendcmd(b"reboot")
     def sendcmd_sensorconfig(self, index, p):
         cmd = "sensorconfig %d" % index
         #  [-pw] <index> <label> [<format string>] [-M <int>] [-t <int>] [-c <int>]... [-s <int>] [-s <int>]
@@ -381,15 +390,73 @@ class Connector(object):
                 if "color" in p:
                     cmd += " -c " + " -c ".join("%#08x" % c for c in p["color"])
 
-        self.__sendcmd(b"\n" + cmd.encode() + b"\n\n", 0.1)
+        self.__sendcmd(cmd.encode(), 0.1)
+
+    def sendcmd_hidconfig(self, index, p = {}, remove=False):
+        cmd = "hidconfig"
+
+        if remove:
+            cmd += " remove %d" % index
+            return self.__sendcmd(cmd.encode(), 0.1)
+        
+        if "type" in p:
+            btype = p["type"]
+        else:
+            return None
+        
+        if btype == 0: # TODO: replace numerals
+            if "bsingle" in p:
+                cmd += " autoclick %d" % index
+                ps = p["bsingle"]
+                if "behaviour" in ps:
+                    if ps["behaviour"] == 0:
+                        cmd += " -1"
+                    elif ps["behaviour"] == 1:
+                        cmd += " -T"
+                    elif ps["behaviour"] == 2:
+                        cmd += " -H"
+                if "macro" in ps:
+                    cmd += " \"%s\"" % ps["macro"]
+                if "icon_name" in ps:
+                    if ps["icon_name"]:
+                        cmd += " -i \"%s\"" % ps["icon_name"]
+                if "period" in ps:
+                    cmd += " -p %d" % ps["period"]
+                if "jitter" in ps:
+                    cmd += " -j %d" % ps["jitter"]
+
+        elif btype == 1:
+            cmd += " matrix %d" % index
+            if "bmatrix" in p:
+                ps = p["bmatrix"]
+                if "macros" in ps:
+                    cmd += "".join(" \"%s\"" % m for m in ps["macros"] if m)
+                if "icons" in ps:
+                    cmd += "".join(" -i \"%s\"" % ic for ic in ps["icons"] if ic)
+
+        elif btype == 2:
+            cmd += " touchpad %d" % index
+            if "btouchpad" in p:
+                ps = p["btouchpad"]
+                if "x_sens" in ps:
+                    cmd += " -x %d" % ps["x_sens"]
+                if "y_sens" in ps:
+                    cmd += " -y %d" % ps["y_sens"]
+
+        self.__sendcmd(cmd.encode(), 0.1)
+
 
     def sendcmd_config(self, key, value):
         cmd = f"config {key} {value}"
-        self.__sendcmd(b"\n" + cmd.encode() + b"\n")
+        self.__sendcmd(cmd.encode())
 
     def sendcmd_config_list(self):
         cmd = "config -a"
-        return self.__sendcmd(b"\n" + cmd.encode() + b"\n", wait_time = 0.100)
+        return self.__sendcmd(cmd.encode(), wait_time = 0.100)
+
+    def sendcmd_info_icons(self):
+        cmd = "info icons"
+        return self.__sendcmd(cmd.encode(), wait_time = 1)
 
     def __sendhttp(self, uri, params=None):
         logger.debug("http sending: %s/%s", settings.settings["address"], uri)

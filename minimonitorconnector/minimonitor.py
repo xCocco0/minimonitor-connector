@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 import time
 
-from minimonitorconnector.gui import flashimageform, mainform, progressbarform, wifiform, settingsform, aboutform, meterwidget, environmentvariables
+from minimonitorconnector.gui import flashimageform, mainform, progressbarform, wifiform, settingsform, aboutform, meterwidget, hidwidget, environmentvariables
 from minimonitorconnector.gui import settings
 from minimonitorconnector.backend import connector, sensor, flasher
 
@@ -37,6 +37,8 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
 
         self.metercache = meterwidget.MeterCache(self.meter_list_frame, self.sensor_list)
         self.metercache.copy_from_settings()
+        self.hidcache = hidwidget.ControlCache(self.hid_list_frame)
+        self.hidcache.copy_from_settings()
 
         if address is not None:
             settings.settings["address"] = address
@@ -121,9 +123,10 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
         cmd_output = self.sendcmd_config_list()
         if cmd_output is None:
             return
-        for line in cmd_output.decode().split("\r\n"):
-            if re.match("[a-zA-Z0-9_]+=.*", line):
-                k, v = line.split("=", 2)
+        for line in cmd_output.decode().splitlines():
+            m = re.match("^([a-zA-Z0-9_]+)=(.*)$", line)
+            if m:
+                k, v = m.groups()
                 config[k] = v
 
         form = environmentvariables.EnvironmentVariablesForm(config)
@@ -137,6 +140,18 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
 
     def actionaddmeter_trigger(self):
         self.metercache.create_meter()
+
+    def actionaddusbcontrol_trigger(self):
+        self.hidcache.create_control()
+
+    def icon_list(self):
+        icons = list()
+        ret = self.sendcmd_info_icons()
+        for line in ret.splitlines():
+            m = re.match(b"^([a-z_]+) +([1-9][0-9]*)", line)
+            if m:
+                icons.append(m[1].decode())
+        return icons
 
     def image_info(self, filename):
         return flasher.image_info(filename)
@@ -200,13 +215,20 @@ class MiniMonitor(mainform.MainForm, connector.Connector):
     def handle_start(self):
         if settings.settings["sharingEnabled"]:
             self.stop()
+
         self.metercache.copy_to_settings()
+        self.hidcache.copy_to_settings()
+
         self.sensorset.set_sensors(self.metercache.get_sensor_list(settings.settings["sensor_config"]))
+
         if settings.settings["mode"] == connector.MODE_SERIAL:
             port = self.serial_combo.currentText().strip()
             settings.settings["port"] = port
             for index, config in enumerate(settings.settings["sensor_config"]):
                 self.sendcmd_sensorconfig(index, config)
+            for index, config in enumerate(settings.settings["hid_config"]):
+                self.sendcmd_hidconfig(index, config)
+            self.sendcmd_hidconfig(len(settings.settings["hid_config"]), remove=True)
             if not self.start(connector.MODE_SERIAL, port):
                 return
             self.statusbar.showMessage("Port: %s" % port)

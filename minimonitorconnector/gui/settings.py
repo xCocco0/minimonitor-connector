@@ -1,5 +1,5 @@
 """
-@file settings.py
+@file
 
 @brief Handles data persistency with Qt functions
 
@@ -27,6 +27,7 @@ settings_defaults = {
     "mode":             -1,
     "sharingEnabled":   False,
     "sensor_config":    [],
+    "hid_config":       [],
     # general settings
     "general/period":   3000,
     # serial settings
@@ -109,7 +110,7 @@ def settings_to_str(key, value):
         return "1" if value else ""
     elif key in {"serial/bytesize", "serial/stopbits", "serial/parity"}:
         return settings_to_str_dict[key][value]
-    elif key == "sensor_config":
+    elif key == "sensor_config" or key == "hid_config":
         return json.dumps(value)
     else:
         return str(value)
@@ -121,7 +122,7 @@ def str_to_settings(key, value):
         return  str_to_settings_dict[key][value]
     elif key in {"mode", "general/period", "general/skiptotaldram", "serial/baudrate"}:
         return int(value)
-    elif key == "sensor_config":
+    elif key == "sensor_config" or key == "hid_config":
         return json.loads(value)
     else:
         return str(value)

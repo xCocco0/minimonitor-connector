@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'MiniMonitor ConnectorKUkkRk.ui'
+## Form generated from reading UI file 'MiniMonitor ConnectormyyQbW.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.4.3
 ##
@@ -26,9 +26,9 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(385, 548)
+        MainWindow.resize(385, 549)
         icon = QIcon()
-        icon.addFile(u"../res/icons8-cpu-96.png", QSize(), QIcon.Normal, QIcon.Off)
+        icon.addFile(u"D:/Cocco/esp/minimonitor/minimonitor-connector/minimonitorconnector/res/icons8-cpu-96.png", QSize(), QIcon.Normal, QIcon.Off)
         MainWindow.setWindowIcon(icon)
         MainWindow.setIconSize(QSize(24, 24))
         self.actionreboot = QAction(MainWindow)
@@ -53,6 +53,8 @@ class Ui_MainWindow(object):
         self.actionaddmeter.setObjectName(u"actionaddmeter")
         self.actionflash = QAction(MainWindow)
         self.actionflash.setObjectName(u"actionflash")
+        self.actionaddusbcontrol = QAction(MainWindow)
+        self.actionaddusbcontrol.setObjectName(u"actionaddusbcontrol")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.verticalLayout_2 = QVBoxLayout(self.centralwidget)
@@ -171,9 +173,9 @@ class Ui_MainWindow(object):
 
         self.meter_plus_layout.addWidget(self.meter_plus_btn)
 
-        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+        self.meter_spacer = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
 
-        self.meter_plus_layout.addItem(self.horizontalSpacer)
+        self.meter_plus_layout.addItem(self.meter_spacer)
 
 
         self.verticalLayout_4.addLayout(self.meter_plus_layout)
@@ -183,6 +185,54 @@ class Ui_MainWindow(object):
         self.verticalLayout_5.addWidget(self.meter_scroll)
 
         self.main_tab.addTab(self.main_tab_config, "")
+        self.main_tab_hid = QWidget()
+        self.main_tab_hid.setObjectName(u"main_tab_hid")
+        self.verticalLayout_7 = QVBoxLayout(self.main_tab_hid)
+        self.verticalLayout_7.setObjectName(u"verticalLayout_7")
+        self.hid_scroll = QScrollArea(self.main_tab_hid)
+        self.hid_scroll.setObjectName(u"hid_scroll")
+        self.hid_scroll.setFrameShape(QFrame.Box)
+        self.hid_scroll.setFrameShadow(QFrame.Plain)
+        self.hid_scroll.setWidgetResizable(True)
+        self.hid_scroll_cont = QWidget()
+        self.hid_scroll_cont.setObjectName(u"hid_scroll_cont")
+        self.hid_scroll_cont.setGeometry(QRect(0, 0, 339, 32))
+        sizePolicy.setHeightForWidth(self.hid_scroll_cont.sizePolicy().hasHeightForWidth())
+        self.hid_scroll_cont.setSizePolicy(sizePolicy)
+        self.verticalLayout_6 = QVBoxLayout(self.hid_scroll_cont)
+        self.verticalLayout_6.setSpacing(0)
+        self.verticalLayout_6.setObjectName(u"verticalLayout_6")
+        self.verticalLayout_6.setContentsMargins(8, 0, 8, 0)
+        self.hid_list_frame = QWidget(self.hid_scroll_cont)
+        self.hid_list_frame.setObjectName(u"hid_list_frame")
+        self.meter_list_layout_2 = QVBoxLayout(self.hid_list_frame)
+        self.meter_list_layout_2.setSpacing(0)
+        self.meter_list_layout_2.setObjectName(u"meter_list_layout_2")
+        self.meter_list_layout_2.setContentsMargins(0, 4, 0, 4)
+
+        self.verticalLayout_6.addWidget(self.hid_list_frame)
+
+        self.hid_plus_layout = QHBoxLayout()
+        self.hid_plus_layout.setObjectName(u"hid_plus_layout")
+        self.hid_plus_layout.setContentsMargins(0, 0, 0, 0)
+        self.hid_plus_btn = QToolButton(self.hid_scroll_cont)
+        self.hid_plus_btn.setObjectName(u"hid_plus_btn")
+        self.hid_plus_btn.setIconSize(QSize(24, 24))
+
+        self.hid_plus_layout.addWidget(self.hid_plus_btn)
+
+        self.hid_spacer = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+
+        self.hid_plus_layout.addItem(self.hid_spacer)
+
+
+        self.verticalLayout_6.addLayout(self.hid_plus_layout)
+
+        self.hid_scroll.setWidget(self.hid_scroll_cont)
+
+        self.verticalLayout_7.addWidget(self.hid_scroll)
+
+        self.main_tab.addTab(self.main_tab_hid, "")
 
         self.verticalLayout.addWidget(self.main_tab)
 
@@ -293,6 +343,10 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(tooltip)
         self.actionflash.setToolTip(QCoreApplication.translate("MainWindow", u"Flash New Image", None))
 #endif // QT_CONFIG(tooltip)
+        self.actionaddusbcontrol.setText(QCoreApplication.translate("MainWindow", u"Add USB control", None))
+#if QT_CONFIG(tooltip)
+        self.actionaddusbcontrol.setToolTip(QCoreApplication.translate("MainWindow", u"Add a USB control widget", None))
+#endif // QT_CONFIG(tooltip)
         self.serial_radio.setText(QCoreApplication.translate("MainWindow", u"Connect with serial", None))
         self.serial_lbl.setText(QCoreApplication.translate("MainWindow", u"Serial device", None))
         self.http_radio.setText(QCoreApplication.translate("MainWindow", u"Connect with HTTP", None))
@@ -301,6 +355,8 @@ class Ui_MainWindow(object):
         self.main_tab.setTabText(self.main_tab.indexOf(self.main_tab_home), QCoreApplication.translate("MainWindow", u"Home", None))
         self.meter_plus_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.main_tab.setTabText(self.main_tab.indexOf(self.main_tab_config), QCoreApplication.translate("MainWindow", u"Sensor configuration", None))
+        self.hid_plus_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.main_tab.setTabText(self.main_tab.indexOf(self.main_tab_hid), QCoreApplication.translate("MainWindow", u"USB-HID controls", None))
         self.start_btn.setText(QCoreApplication.translate("MainWindow", u"Start", None))
         self.stop_btn.setText(QCoreApplication.translate("MainWindow", u"Stop", None))
         self.device_menu.setTitle(QCoreApplication.translate("MainWindow", u"Device", None))

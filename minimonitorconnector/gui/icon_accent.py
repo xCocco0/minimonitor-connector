@@ -10,7 +10,7 @@ class IconAccent(QIcon):
 
         pixmap = QPixmap(icon_path)
 
-        if "Accent" in (c.name for c in QPalette.ColorRole):
+        if "Accent" in QPalette.ColorRole.__members__:
             with QPainter(pixmap) as painter:
                 painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
                 app = QApplication.instance()

@@ -452,7 +452,7 @@ class Connector(object):
 
     def sendcmd_config_list(self):
         cmd = "config -a"
-        return self.__sendcmd(cmd.encode(), wait_time = 0.100)
+        return self.__sendcmd(cmd.encode(), wait_time = 0.500)
 
     def sendcmd_info_icons(self):
         cmd = "info icons"
